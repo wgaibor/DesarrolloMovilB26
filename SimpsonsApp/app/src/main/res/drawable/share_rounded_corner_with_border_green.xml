@@ -3,7 +3,7 @@
     <solid android:color="#FFFFFF"/>
 
     <stroke android:width="2dp"
-        android:color="#4CAF50"
+        android:color="@color/green"
         />
 
     <corners android:bottomRightRadius="8dp"

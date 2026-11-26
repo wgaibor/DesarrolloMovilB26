@@ -13,7 +13,7 @@ android {
         minSdk = 24
         targetSdk = 37
         versionCode = 1
-        versionName = "1.0"
+        versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -37,6 +37,15 @@ dependencies {
     implementation(libs.appcompat)
     implementation(libs.constraintlayout)
     implementation(libs.material)
+    //Retrofit
+    implementation(libs.retrofit)
+    //Gson Converter (for JSON to POJO conversion)
+    implementation(libs.convertergson)
+    // OkHttp (Retrofit's underlying HTTP client)
+    implementation(libs.okhttp)
+    implementation(libs.loggininterceptor)
+    //Libreria para imagenes
+    implementation(libs.picasso)
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)

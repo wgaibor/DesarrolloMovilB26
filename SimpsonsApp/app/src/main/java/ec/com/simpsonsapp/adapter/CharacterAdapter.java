@@ -8,7 +8,10 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.squareup.picasso.Picasso;
 
 import java.util.List;
 
@@ -19,6 +22,8 @@ public class CharacterAdapter extends RecyclerView.Adapter<CharacterAdapter.Char
 
     Context ctx;
     List<CharacterEntity> lstItems;
+
+    final String URL_IMAGE_BASE = "https://cdn.thesimpsonsapi.com/200";
 
     public CharacterAdapter(Context ctx, List<CharacterEntity> characters) {
         this.ctx = ctx;
@@ -36,11 +41,35 @@ public class CharacterAdapter extends RecyclerView.Adapter<CharacterAdapter.Char
     @Override
     public void onBindViewHolder(@NonNull CharacterViewHolder holder, int position) {
         CharacterEntity items = lstItems.get(position);
+        String urlImagesCharacter = URL_IMAGE_BASE + items.getPortrait_path();
+        Picasso.get()
+                .load(urlImagesCharacter)
+                .into(holder.imgCharacter);
         holder.tvCharacter.setText(items.getName());
         holder.tvOccupation.setText(items.getOccupation());
-        holder.tvAge.setText(String.valueOf(items.getAge()));
-        holder.tvStatus.setText(items.getStatus());
-        holder.tvPhrase.setText(items.getPhrases()[0]);
+        if (items.getAge() > 0 ){
+            holder.tvAge.setText(String.valueOf(items.getAge()));
+        } else {
+            holder.tvAge.setVisibility(View.GONE);
+        }
+        if (items.getStatus() != null && !items.getStatus().isEmpty()) {
+            if (items.getStatus().equalsIgnoreCase("Deceased")) {
+                holder.tvStatus.setTextColor(ctx.getResources().getColor(R.color.red));
+                holder.tvStatus.setBackground(
+                        ContextCompat.getDrawable(holder.itemView.getContext(), R.drawable.share_rounded_corner_with_border_red));
+            }else {
+                holder.tvStatus.setTextColor(ctx.getResources().getColor(R.color.green));
+                holder.tvStatus.setBackground(
+                        ContextCompat.getDrawable(holder.itemView.getContext(), R.drawable.share_rounded_corner_with_border_green));
+            }
+            holder.tvStatus.setText(items.getStatus());
+        }
+        if (items.getPhrases() != null && items.getPhrases().length > 0) {
+            holder.tvPhrase.setText(items.getPhrases()[0]);
+        } else {
+            holder.tvPhrase.setVisibility(View.GONE);
+        }
+
     }
 
     @Override
