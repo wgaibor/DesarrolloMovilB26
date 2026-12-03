@@ -16,18 +16,20 @@
         android:orientation="vertical">
 
         <!--Identificador de la imagen-->
+
         <ImageView
             android:id="@+id/img_character"
             android:layout_width="@dimen/dimen_100dp"
             android:layout_height="@dimen/dimen_100dp"
             android:layout_gravity="center"
-            android:src="@drawable/img_app"
-            android:contentDescription="@string/texto_base"/>
+            android:layout_marginTop="@dimen/dimen_10dp"
+            android:contentDescription="@string/texto_base"
+            android:src="@drawable/img_app" />
 
         <TextView
             android:id="@+id/tv_characters"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
             android:gravity="center"
             android:textSize="@dimen/dimen_18sp"
             android:textStyle="bold"
@@ -78,7 +80,20 @@
             android:paddingTop="@dimen/dimen_10dp"
             android:paddingBottom="@dimen/dimen_10dp"
             android:gravity="center"
+            android:maxLines="2"
+            android:ellipsize="end"
             android:text="@string/phrase"/>
+
+        <TextView
+            android:id="@+id/tv_read_more"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="4dp"
+            android:text="Leer más"
+            android:textColor="#2E7D32"
+            android:textStyle="bold"
+            android:visibility="gone" />
 
 
     </LinearLayout>

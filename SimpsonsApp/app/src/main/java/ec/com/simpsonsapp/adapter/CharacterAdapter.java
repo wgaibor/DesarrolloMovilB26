@@ -1,6 +1,7 @@
 package ec.com.simpsonsapp.adapter;
 
 import android.content.Context;
+import android.text.Layout;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -13,7 +14,9 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.squareup.picasso.Picasso;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import ec.com.simpsonsapp.R;
 import ec.com.simpsonsapp.entity.CharacterEntity;
@@ -22,6 +25,7 @@ public class CharacterAdapter extends RecyclerView.Adapter<CharacterAdapter.Char
 
     Context ctx;
     List<CharacterEntity> lstItems;
+    final Set<Integer> expandedPositions = new HashSet<>();
 
     final String URL_IMAGE_BASE = "https://cdn.thesimpsonsapi.com/200";
 
@@ -49,6 +53,7 @@ public class CharacterAdapter extends RecyclerView.Adapter<CharacterAdapter.Char
         holder.tvOccupation.setText(items.getOccupation());
         if (items.getAge() > 0 ){
             holder.tvAge.setText(String.valueOf(items.getAge()));
+            holder.tvAge.setVisibility(View.VISIBLE);
         } else {
             holder.tvAge.setVisibility(View.GONE);
         }
@@ -64,8 +69,44 @@ public class CharacterAdapter extends RecyclerView.Adapter<CharacterAdapter.Char
             }
             holder.tvStatus.setText(items.getStatus());
         }
+        holder.tvPhrase.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        holder.tvReadMore.setVisibility(View.GONE);
+        boolean isExpanded = expandedPositions.contains(position);
         if (items.getPhrases() != null && items.getPhrases().length > 0) {
+            holder.tvPhrase.setMaxLines(isExpanded ? Integer.MAX_VALUE : 2);
+            holder.tvReadMore.setText(isExpanded ? "Leer menos" : "Leer más");
+
+            // Verificamos una vez dibujado el TextView si el texto supera las 2 líneas
+            holder.tvPhrase.post(new Runnable() {
+                @Override
+                public void run() {
+                    Layout layout = holder.tvPhrase.getLayout();
+                    if (layout != null) {
+                        int lineCount = layout.getLineCount();
+                        boolean overflow = lineCount > 2 || (lineCount > 0 && layout.getEllipsisCount(lineCount - 1) > 0);
+                        if (overflow || expandedPositions.contains(position)) {
+                            holder.tvReadMore.setVisibility(View.VISIBLE);
+                        }
+                    }
+                }
+            });
+
+            // Alterna el estado guardado y pide reenlazar este item para que se remida su altura
+            holder.tvReadMore.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+                    int adapterPosition = holder.getBindingAdapterPosition();
+                    if (adapterPosition == RecyclerView.NO_POSITION) return;
+                    if (expandedPositions.contains(adapterPosition)) {
+                        expandedPositions.remove(adapterPosition);
+                    } else {
+                        expandedPositions.add(adapterPosition);
+                    }
+                    notifyDataSetChanged();
+                }
+            });
             holder.tvPhrase.setText(items.getPhrases()[0]);
+            holder.tvPhrase.setVisibility(View.VISIBLE);
         } else {
             holder.tvPhrase.setVisibility(View.GONE);
         }
@@ -84,6 +125,8 @@ public class CharacterAdapter extends RecyclerView.Adapter<CharacterAdapter.Char
         TextView tvAge;
         TextView tvStatus;
         TextView tvPhrase;
+        TextView tvReadMore;
+
 
         public CharacterViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -93,6 +136,7 @@ public class CharacterAdapter extends RecyclerView.Adapter<CharacterAdapter.Char
             tvAge = itemView.findViewById(R.id.tv_age);
             tvStatus = itemView.findViewById(R.id.tv_status);
             tvPhrase = itemView.findViewById(R.id.tv_phrase);
+            tvReadMore = itemView.findViewById(R.id.tv_read_more);
         }
     }
 }
